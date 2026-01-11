@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "obsidian-mcp": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "npx @huangyihe/obsidian-mcp --vault-path \"/Users/macbookair/Obsidian Vault\" --api-token \"88af8237ed83a41e1a219eb5a18283699e45ccf0ff85d2a27384381510b61cde\""
+      ]
+    }
+  }
+}

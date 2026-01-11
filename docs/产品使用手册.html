@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obsidian MCP - 个人生产力智能体使用手册</title>
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-light: #a78bfa;
+            --primary-dark: #5b21b6;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --code-bg: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            padding: 1rem 2rem;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            width: 280px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            padding-left: 0.75rem;
+        }
+
+        .sidebar-links {
+            list-style: none;
+        }
+
+        .sidebar-links a {
+            display: block;
+            padding: 0.5rem 0.75rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .sidebar-links a:hover {
+            background: var(--bg-color);
+            color: var(--primary-color);
+        }
+
+        .sidebar-links a.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            margin-left: 280px;
+            margin-top: 60px;
+            padding: 3rem;
+            max-width: 900px;
+        }
+
+        /* Hero 区域 */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 4rem 3rem;
+            border-radius: 16px;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        /* 章节样式 */
+        .section {
+            margin-bottom: 3rem;
+            scroll-margin-top: 80px;
+        }
+
+        .section h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section h3 {
+            font-size: 1.25rem;
+            margin: 1.5rem 0 0.75rem;
+            color: var(--primary-dark);
+        }
+
+        .section h4 {
+            font-size: 1rem;
+            margin: 1rem 0 0.5rem;
+            color: var(--text-color);
+        }
+
+        .section p {
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        /* 卡片 */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            border-color: var(--primary-light);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h4 {
+            margin: 0 0 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* 代码块 */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-block code {
+            color: #e2e8f0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .code-block .comment {
+            color: #64748b;
+        }
+
+        .code-block .string {
+            color: #a5f3fc;
+        }
+
+        .code-block .keyword {
+            color: #c4b5fd;
+        }
+
+        .code-block .function {
+            color: #fcd34d;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: #94a3b8;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        /* 内联代码 */
+        code {
+            background: #f1f5f9;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85em;
+            color: var(--primary-dark);
+        }
+
+        /* 提示框 */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .alert-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        /* 表格 */
+        .table-container {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-color);
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* 步骤列表 */
+        .steps {
+            list-style: none;
+            counter-reset: step;
+        }
+
+        .steps li {
+            counter-increment: step;
+            padding: 1rem 1rem 1rem 4rem;
+            position: relative;
+            margin-bottom: 0.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* 标签 */
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .tag-primary {
+            background: #ede9fe;
+            color: var(--primary-color);
+        }
+
+        .tag-success {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .tag-warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        /* FAQ */
+        .faq-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 1rem 1.25rem;
+            background: var(--card-bg);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .faq-question:hover {
+            background: var(--bg-color);
+        }
+
+        .faq-answer {
+            padding: 0 1.25rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 1rem 1.25rem;
+            max-height: 500px;
+        }
+
+        .faq-item.active .faq-toggle {
+            transform: rotate(180deg);
+        }
+
+        .faq-toggle {
+            transition: transform 0.3s;
+        }
+
+        /* API 表格 */
+        .api-table {
+            font-size: 0.85rem;
+        }
+
+        .api-table td:first-child {
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .api-table .recommend {
+            background: #fef3c7;
+        }
+
+        /* 快捷键 */
+        kbd {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.15rem 0.4rem;
+            font-family: inherit;
+            font-size: 0.85em;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* 页脚 */
+        .footer {
+            margin-top: 4rem;
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 2rem 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 2rem 1.5rem;
+            }
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 打印样式 */
+        @media print {
+            .sidebar, .navbar {
+                display: none;
+            }
+            .main-content {
+                margin: 0;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="#" class="logo">
+                <div class="logo-icon">🧠</div>
+                <span>Obsidian MCP</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#quick-start">快速开始</a></li>
+                <li><a href="#features">功能介绍</a></li>
+                <li><a href="#api-config">API配置</a></li>
+                <li><a href="#faq">常见问题</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">入门指南</div>
+            <ul class="sidebar-links">
+                <li><a href="#introduction">项目简介</a></li>
+                <li><a href="#quick-start">快速开始</a></li>
+                <li><a href="#installation">安装部署</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-title">核心功能</div>
+            <ul class="sidebar-links">
+                <li><a href="#features">功能概览</a></li>
+                <li><a href="#note-search">笔记搜索</a></li>
+                <li><a href="#note-create">笔记创建</a></li>
+                <li><a href="#task-manage">任务管理</a></li>
+                <li><a href="#calendar">日历安排</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-title">配置指南</div>
+            <ul class="sidebar-links">
+                <li><a href="#api-config">API 配置</a></li>
+                <li><a href="#obsidian-config">Obsidian 配置</a></li>
+                <li><a href="#faiss-index">FAISS 索引</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-title">进阶使用</div>
+            <ul class="sidebar-links">
+                <li><a href="#mcp-server">MCP Server</a></li>
+                <li><a href="#commands">命令参考</a></li>
+                <li><a href="#faq">常见问题</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="main-content">
+        <!-- Hero -->
+        <div class="hero">
+            <h1>🧠 Obsidian MCP 使用手册</h1>
+            <p>个人生产力智能体系统 - 集成 Obsidian 笔记管理、语义检索和 AI 智能助手的一站式解决方案</p>
+            <span class="version-badge">v1.0.0 | 2025年11月</span>
+        </div>
+
+        <!-- 项目简介 -->
+        <section id="introduction" class="section">
+            <h2>📖 项目简介</h2>
+            <p>Obsidian MCP 是一个基于 <strong>Model Context Protocol</strong> 和 <strong>LangChain</strong> 构建的个人生产力智能体系统。它能够帮助你：</p>
+            
+            <div class="card-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h4>智能笔记检索</h4>
+                    <p>使用 FAISS 向量索引进行语义搜索，快速找到相关笔记</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <h4>自动笔记关联</h4>
+                    <p>创建笔记时自动推荐并插入相关笔记链接</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <h4>任务管理</h4>
+                    <p>管理待办事项，支持添加、完成、列出任务</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h4>日程安排</h4>
+                    <p>安排日历事件，管理工作日程</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 快速开始 -->
+        <section id="quick-start" class="section">
+            <h2>🚀 快速开始</h2>
+            
+            <h3>系统要求</h3>
+            <ul>
+                <li>Python 3.9+</li>
+                <li>Obsidian 笔记软件</li>
+                <li>Obsidian Local REST API 插件</li>
+                <li>OpenAI 兼容的 API Key</li>
+            </ul>
+
+            <h3>三步启动</h3>
+            <ol class="steps">
+                <li>
+                    <strong>安装依赖</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                        <code>cd MCP/Agent_test<br>pip install -r requirements.txt</code>
+                    </div>
+                </li>
+                <li>
+                    <strong>配置环境变量</strong> - 编辑 <code>.env</code> 文件，设置 API Key 和 Obsidian 路径
+                </li>
+                <li>
+                    <strong>启动智能体</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                        <code>python run_agent.py</code>
+                    </div>
+                </li>
+            </ol>
+        </section>
+
+        <!-- 安装部署 -->
+        <section id="installation" class="section">
+            <h2>📦 安装部署</h2>
+
+            <h3>1. 克隆项目</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <code>git clone https://github.com/your-repo/obsidian-mcp.git<br>cd obsidian-mcp</code>
+            </div>
+
+            <h3>2. 创建虚拟环境（推荐）</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <code><span class="comment"># 使用 venv</span><br>python -m venv venv<br>source venv/bin/activate  <span class="comment"># macOS/Linux</span><br><br><span class="comment"># 或使用 conda</span><br>conda create -n mcp python=3.11<br>conda activate mcp</code>
+            </div>
+
+            <h3>3. 安装依赖</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <code>pip install -r Agent_test/requirements.txt</code>
+            </div>
+
+            <div class="alert alert-warning">
+                <span class="alert-icon">⚠️</span>
+                <div>
+                    <strong>NumPy 版本注意</strong><br>
+                    如果遇到 NumPy 兼容性问题，请运行：<code>pip install "numpy&lt;2"</code>
+                </div>
+            </div>
+
+            <h3>4. 安装 Obsidian 插件</h3>
+            <p>在 Obsidian 中安装 <strong>Local REST API</strong> 插件：</p>
+            <ol>
+                <li>打开 Obsidian → 设置 → 第三方插件</li>
+                <li>关闭安全模式</li>
+                <li>搜索 "Local REST API" 并安装</li>
+                <li>启用插件并获取 API Token</li>
+            </ol>
+        </section>
+
+        <!-- 功能介绍 -->
+        <section id="features" class="section">
+            <h2>✨ 功能概览</h2>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>功能</th>
+                            <th>描述</th>
+                            <th>命令示例</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>🔍 笔记搜索</td>
+                            <td>使用语义检索搜索 Obsidian 笔记</td>
+                            <td><code>搜索关于机器学习的笔记</code></td>
+                        </tr>
+                        <tr>
+                            <td>📝 创建笔记</td>
+                            <td>创建新笔记并自动关联相关内容</td>
+                            <td><code>创建一篇关于 Python 的笔记</code></td>
+                        </tr>
+                        <tr>
+                            <td>✅ 任务管理</td>
+                            <td>添加、完成、列出待办任务</td>
+                            <td><code>添加任务：完成报告</code></td>
+                        </tr>
+                        <tr>
+                            <td>📅 日程安排</td>
+                            <td>安排日历事件</td>
+                            <td><code>安排明天 10 点开会</code></td>
+                        </tr>
+                        <tr>
+                            <td>📊 统计信息</td>
+                            <td>获取 Vault 统计报告</td>
+                            <td><code>获取 Vault 统计信息</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 笔记搜索 -->
+        <section id="note-search" class="section">
+            <h2>🔍 笔记搜索</h2>
+            <p>笔记搜索使用 FAISS 向量索引进行语义检索，能够找到与查询内容语义相关的笔记，而不仅仅是关键词匹配。</p>
+
+            <h3>使用方式</h3>
+            <div class="code-block">
+                <code><span class="comment"># 在对话中直接询问</span><br>👤 帮我搜索关于深度学习的笔记<br><br><span class="comment"># Agent 会返回相关笔记列表</span><br>🤖 🔍 搜索 '深度学习' - 找到 5 个相关笔记:<br>   1. 神经网络基础 (相似度: 0.89)<br>   2. PyTorch 入门 (相似度: 0.85)<br>   ...</code>
+            </div>
+
+            <h3>搜索技巧</h3>
+            <ul>
+                <li>使用具体的描述词获得更精准的结果</li>
+                <li>可以搜索概念、问题或主题</li>
+                <li>支持中英文混合搜索</li>
+            </ul>
+        </section>
+
+        <!-- 笔记创建 -->
+        <section id="note-create" class="section">
+            <h2>📝 笔记创建</h2>
+            <p>创建笔记时，系统会自动分析内容并推荐相关笔记，插入双向链接。</p>
+
+            <h3>使用方式</h3>
+            <div class="code-block">
+                <code><span class="comment"># 基本格式</span><br>👤 创建笔记：标题:内容:文件夹<br><br><span class="comment"># 示例</span><br>👤 创建笔记：RAG技术总结:介绍检索增强生成的原理和应用:AI笔记</code>
+            </div>
+
+            <div class="alert alert-info">
+                <span class="alert-icon">💡</span>
+                <div>
+                    <strong>自动链接功能</strong><br>
+                    系统会自动在笔记末尾添加 "相关笔记" 部分，链接到语义相似的已有笔记。
+                </div>
+            </div>
+        </section>
+
+        <!-- 任务管理 -->
+        <section id="task-manage" class="section">
+            <h2>✅ 任务管理</h2>
+            
+            <h3>支持的操作</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>操作</th>
+                            <th>格式</th>
+                            <th>示例</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>列出任务</td>
+                            <td><code>list:</code></td>
+                            <td>列出所有待办任务</td>
+                        </tr>
+                        <tr>
+                            <td>添加任务</td>
+                            <td><code>add:任务内容:截止日期</code></td>
+                            <td>add:写周报:周五</td>
+                        </tr>
+                        <tr>
+                            <td>完成任务</td>
+                            <td><code>complete:任务名称</code></td>
+                            <td>complete:写周报</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 日历功能 -->
+        <section id="calendar" class="section">
+            <h2>📅 日历安排</h2>
+            
+            <h3>安排事件</h3>
+            <div class="code-block">
+                <code>👤 安排一个会议：项目评审会，明天下午 2 点，持续 1 小时<br><br>🤖 ✅ 事件已安排: 项目评审会 (2024-12-01 14:00, 持续60分钟)</code>
+            </div>
+
+            <h3>事件参数</h3>
+            <ul>
+                <li><strong>title</strong>: 事件标题</li>
+                <li><strong>start_time</strong>: 开始时间 (格式: YYYY-MM-DD HH:MM)</li>
+                <li><strong>duration</strong>: 持续时间（分钟），默认 60</li>
+                <li><strong>description</strong>: 事件描述（可选）</li>
+            </ul>
+        </section>
+
+        <!-- API 配置 -->
+        <section id="api-config" class="section">
+            <h2>🔑 API 配置</h2>
+            <p>系统支持多种 OpenAI 兼容的 API 服务。编辑 <code>.env</code> 文件进行配置：</p>
+
+            <h3>可用 API 选项</h3>
+            <div class="table-container">
+                <table class="api-table">
+                    <thead>
+                        <tr>
+                            <th>服务商</th>
+                            <th>BASE_URL</th>
+                            <th>推荐模型</th>
+                            <th>特点</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>OpenAI 官方</td>
+                            <td><code>https://api.openai.com/v1</code></td>
+                            <td>gpt-4o-mini</td>
+                            <td>最稳定</td>
+                        </tr>
+                        <tr class="recommend">
+                            <td>🔥 DeepSeek</td>
+                            <td><code>https://api.deepseek.com/v1</code></td>
+                            <td>deepseek-chat</td>
+                            <td>便宜好用</td>
+                        </tr>
+                        <tr class="recommend">
+                            <td>🔥 硅基流动</td>
+                            <td><code>https://api.siliconflow.cn/v1</code></td>
+                            <td>Qwen2.5-7B</td>
+                            <td>免费额度</td>
+                        </tr>
+                        <tr class="recommend">
+                            <td>🔥 Groq</td>
+                            <td><code>https://api.groq.com/openai/v1</code></td>
+                            <td>llama-3.1-70b</td>
+                            <td>免费+极快</td>
+                        </tr>
+                        <tr>
+                            <td>智谱 AI</td>
+                            <td><code>https://open.bigmodel.cn/api/paas/v4</code></td>
+                            <td>glm-4-flash</td>
+                            <td>国产模型</td>
+                        </tr>
+                        <tr>
+                            <td>月之暗面</td>
+                            <td><code>https://api.moonshot.cn/v1</code></td>
+                            <td>moonshot-v1-8k</td>
+                            <td>长上下文</td>
+                        </tr>
+                        <tr>
+                            <td>阿里通义</td>
+                            <td><code>https://dashscope.aliyuncs.com/compatible-mode/v1</code></td>
+                            <td>qwen-turbo</td>
+                            <td>国产模型</td>
+                        </tr>
+                        <tr>
+                            <td>本地 Ollama</td>
+                            <td><code>http://localhost:11434/v1</code></td>
+                            <td>llama3.2</td>
+                            <td>完全免费</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>配置示例</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <code><span class="comment"># .env 文件配置示例 (使用 DeepSeek)</span><br><br>OPENAI_API_KEY=sk-your-deepseek-key<br>BASE_URL=https://api.deepseek.com/v1<br>LLM_MODEL=deepseek-chat<br><br>OBSIDIAN_VAULT_PATH=/Users/你的用户名/Documents/Obsidian Vault<br>OBSIDIAN_API_TOKEN=你的obsidian-api-token</code>
+            </div>
+
+            <h3>获取 API Key</h3>
+            <ul>
+                <li><strong>DeepSeek</strong>: <a href="https://platform.deepseek.com/" target="_blank">platform.deepseek.com</a></li>
+                <li><strong>硅基流动</strong>: <a href="https://cloud.siliconflow.cn/" target="_blank">cloud.siliconflow.cn</a></li>
+                <li><strong>Groq</strong>: <a href="https://console.groq.com/" target="_blank">console.groq.com</a></li>
+                <li><strong>智谱AI</strong>: <a href="https://open.bigmodel.cn/" target="_blank">open.bigmodel.cn</a></li>
+            </ul>
+        </section>
+
+        <!-- Obsidian 配置 -->
+        <section id="obsidian-config" class="section">
+            <h2>📔 Obsidian 配置</h2>
+            
+            <h3>1. 安装 Local REST API 插件</h3>
+            <ol class="steps">
+                <li>打开 Obsidian 设置（<kbd>⌘</kbd> + <kbd>,</kbd>）</li>
+                <li>进入 "第三方插件" → 关闭 "安全模式"</li>
+                <li>点击 "浏览" 搜索 <code>Local REST API</code></li>
+                <li>安装并启用插件</li>
+            </ol>
+
+            <h3>2. 获取 API Token</h3>
+            <ol>
+                <li>打开插件设置</li>
+                <li>复制 API Token</li>
+                <li>粘贴到 <code>.env</code> 文件的 <code>OBSIDIAN_API_TOKEN</code></li>
+            </ol>
+
+            <h3>3. 配置 Vault 路径</h3>
+            <div class="code-block">
+                <code><span class="comment"># macOS 示例</span><br>OBSIDIAN_VAULT_PATH=/Users/用户名/Documents/Obsidian Vault<br><br><span class="comment"># Windows 示例</span><br>OBSIDIAN_VAULT_PATH=C:\Users\用户名\Documents\Obsidian Vault</code>
+            </div>
+        </section>
+
+        <!-- FAISS 索引 -->
+        <section id="faiss-index" class="section">
+            <h2>🗂️ FAISS 索引</h2>
+            <p>FAISS 索引用于语义搜索，需要先构建才能使用笔记搜索功能。</p>
+
+            <h3>构建索引</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <code>cd Agent_test<br>python build_faiss_index.py</code>
+            </div>
+
+            <div class="alert alert-info">
+                <span class="alert-icon">💡</span>
+                <div>
+                    <strong>构建时间</strong><br>
+                    首次构建需要下载 embedding 模型，可能需要几分钟。之后索引会保存在 <code>faiss_index/</code> 目录。
+                </div>
+            </div>
+
+            <h3>索引位置</h3>
+            <p>默认保存在 Obsidian Vault 根目录下的 <code>faiss_index/</code> 文件夹：</p>
+            <ul>
+                <li><code>index.faiss</code> - 向量索引文件</li>
+                <li><code>meta.json</code> - 元数据文件</li>
+            </ul>
+
+            <h3>更新索引</h3>
+            <p>当笔记内容变化较大时，建议重新运行构建脚本更新索引。</p>
+        </section>
+
+        <!-- MCP Server -->
+        <section id="mcp-server" class="section">
+            <h2>🔌 MCP Server</h2>
+            <p>MCP Server 可以作为 Claude Desktop 等应用的插件使用。</p>
+
+            <h3>Claude Desktop 配置</h3>
+            <p>编辑 Claude Desktop 配置文件：</p>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <code>{<br>  "mcpServers": {<br>    "obsidian": {<br>      "command": "python",<br>      "args": ["-m", "obsidian_mcp.server"],<br>      "env": {<br>        "OBSIDIAN_VAULT_PATH": "/path/to/vault",<br>        "OBSIDIAN_API_TOKEN": "your_token"<br>      }<br>    }<br>  }<br>}</code>
+            </div>
+
+            <h3>可用工具</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>工具名</th>
+                            <th>描述</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>list_notes</code></td><td>获取笔记列表</td></tr>
+                        <tr><td><code>read_note</code></td><td>读取笔记内容</td></tr>
+                        <tr><td><code>create_note</code></td><td>创建新笔记</td></tr>
+                        <tr><td><code>update_note</code></td><td>更新笔记</td></tr>
+                        <tr><td><code>search_vault</code></td><td>搜索笔记</td></tr>
+                        <tr><td><code>get_daily_note</code></td><td>获取每日笔记</td></tr>
+                        <tr><td><code>create_task</code></td><td>创建任务</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 命令参考 -->
+        <section id="commands" class="section">
+            <h2>📋 命令参考</h2>
+            
+            <h3>交互模式命令</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>命令</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>退出</code> / <code>quit</code> / <code>exit</code></td><td>结束对话</td></tr>
+                        <tr><td><code>状态</code></td><td>查看 Agent 状态</td></tr>
+                        <tr><td><code>总结</code></td><td>获取今日工作总结</td></tr>
+                        <tr><td><code>帮助</code></td><td>显示帮助信息</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>启动参数</h3>
+            <div class="code-block">
+                <code><span class="comment"># 交互模式</span><br>python run_agent.py<br><br><span class="comment"># 单命令模式</span><br>python run_agent.py "搜索关于 Python 的笔记"<br><br><span class="comment"># 运行测试</span><br>python tests/test_agent.py --quick<br><br><span class="comment"># pytest 测试</span><br>pytest tests/ -v</code>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="section">
+            <h2>❓ 常见问题</h2>
+            
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>API Key 额度用尽怎么办？</span>
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>可以更换其他 API 服务商。推荐使用 <strong>Groq</strong>（免费）或 <strong>DeepSeek</strong>（便宜）。在 <code>.env</code> 文件中修改 <code>OPENAI_API_KEY</code> 和 <code>BASE_URL</code> 即可。</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>如何解决 HuggingFace 下载慢的问题？</span>
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>在 <code>.env</code> 中添加以下配置使用镜像：</p>
+                    <div class="code-block">
+                        <code>HF_ENDPOINT=https://hf-mirror.com<br>HF_HUB_DISABLE_HEAD_REQUESTS=1</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>NumPy 版本不兼容怎么办？</span>
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>运行以下命令降级 NumPy：</p>
+                    <div class="code-block">
+                        <code>pip install "numpy&lt;2"</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>Obsidian REST API 连接失败？</span>
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>请确保：</p>
+                    <ul>
+                        <li>Obsidian 正在运行</li>
+                        <li>Local REST API 插件已安装并启用</li>
+                        <li>API Token 配置正确</li>
+                        <li>默认端口 27124 没有被占用</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>如何使用本地模型（Ollama）？</span>
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>1. 安装 Ollama: <a href="https://ollama.ai" target="_blank">ollama.ai</a></p>
+                    <p>2. 拉取模型: <code>ollama pull llama3.2</code></p>
+                    <p>3. 配置 .env:</p>
+                    <div class="code-block">
+                        <code>OPENAI_API_KEY=ollama<br>BASE_URL=http://localhost:11434/v1<br>LLM_MODEL=llama3.2</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="faq-question">
+                    <span>语义搜索不工作？</span>
+                    <span class="faq-toggle">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>确保已构建 FAISS 索引：</p>
+                    <div class="code-block">
+                        <code>cd Agent_test<br>python build_faiss_index.py</code>
+                    </div>
+                    <p>索引文件应该在 <code>faiss_index/</code> 目录下。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>Obsidian MCP - 个人生产力智能体系统</p>
+            <p>版本 1.0.0 | 更新于 2025年11月</p>
+        </footer>
+    </main>
+
+    <script>
+        // 复制代码功能
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement;
+            const code = codeBlock.querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = '已复制!';
+                setTimeout(() => {
+                    btn.textContent = '复制';
+                }, 2000);
+            });
+        }
+
+        // FAQ 切换
+        function toggleFaq(item) {
+            item.classList.toggle('active');
+        }
+
+        // 侧边栏高亮当前章节
+        document.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.sidebar-links a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

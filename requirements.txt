@@ -1,0 +1,42 @@
+# ========== LangChain 生态 ==========
+langchain==0.3.26
+langchain-core==0.3.67
+langchain-community==0.3.17
+langchain-openai==0.2.12
+langchain-text-splitters==0.3.8
+langsmith>=0.1.147
+langgraph==1.0.0
+langgraph-prebuilt>=1.0.0,<1.1.0
+langgraph-sdk>=0.2.2,<0.3.0
+openai>=1.4.0
+
+# ========== 异步和网络 ==========
+aiohttp>=3.8.5
+asyncio>=3.4.3
+httpx>=0.25.2    # 必须升级，否则与 langgraph / langchain 冲突
+
+# ========== 数据处理 ==========
+pydantic>=2.7.4
+pydantic-settings==2.11.0
+requests==2.31.0
+pandas==2.1.3
+numpy>=1.25.2,<2.6   # 兼容 scipy & contourpy
+
+# ========== 开发工具 ==========
+python-dotenv==1.0.0
+ipython>=8.15.0
+jupyter>=1.1.0   # 不用 1.0.0，避免旧依赖
+black==23.11.0
+pytest==7.4.3
+
+# ========== 自动化与计算机控制 (新增加) ==========
+browser-use>=0.1.0
+open-interpreter>=0.1.0
+playwright>=1.40.0
+pyautogui>=0.9.54
+# ========== Word 文档处理 ==========
+python-docx>=0.8.11
+docxtpl>=0.16.7
+# ========== 文档解析与理解 (新增加) ==========
+pdfplumber>=0.10.3
+PyPDF2>=3.0.0

@@ -1,0 +1,20 @@
+[project]
+name = "obsidian-mcp"
+version = "0.1.0"
+description = "MCP server for Obsidian integration"
+authors = [
+    {name = "Velamints", email = "12111202@mail.sustech.edu.cn"},
+]
+dependencies = [
+    "mcp>=1.0.0",
+    "requests>=2.25.0",
+    "pydantic>=2.0.0",
+]
+requires-python = ">=3.8"
+
+[project.scripts]
+obsidian-mcp = "obsidian_mcp.server:main"
+
+[build-system]
+requires = ["flit_core>=3.2"]
+build-backend = "flit_core.buildapi"

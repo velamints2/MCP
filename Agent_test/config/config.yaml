@@ -1,0 +1,50 @@
+# Agent配置
+agent:
+  name: "ProductivityAgent"
+  version: "1.0.0"
+  description: "个人生产力助手，集成Obsidian和日程管理"
+
+  # LLM配置
+  llm:
+    model: "gpt-4-turbo"
+    temperature: 0.3
+    max_tokens: 1000
+    timeout: 30
+
+  # 记忆配置
+  memory:
+    max_history: 10
+    persist: true
+    storage_path: "./data/memory"
+
+# Obsidian配置
+obsidian:
+  vault_path: "${OBSIDIAN_VAULT_PATH}"
+  api_token: "${OBSIDIAN_API_TOKEN}"
+  rest_api_url: "http://localhost:27124"
+
+  # 默认文件夹
+  default_folders:
+    tasks: "Inbox"
+    projects: "Projects"
+    daily_notes: "Daily Notes"
+    templates: "Templates"
+
+# 工具配置
+tools:
+  enabled:
+    - "note_search"
+    - "note_create"
+    - "task_manage"
+    - "calendar_integration"
+
+  # 日历配置（可以后续集成Google Calendar等）
+  calendar:
+    provider: "local"  # local, google, outlook
+    timezone: "Asia/Shanghai"
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./logs/agent.log"

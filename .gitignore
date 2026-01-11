@@ -1,0 +1,96 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Project specific
+*.pyc
+/tmp/
+/temp/
+.second_brain/
+node_modules/
+package-lock.json
+
+# Screenshots
+*.png
+*.jpg
+*.jpeg
+screenshots/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.local
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+/private/
+*.tmp
+*.bak
+*.swp
+*~
+
+# FAISS index
+faiss_index/
+*.index
+
+# Frontend build
+frontend/dist/
+frontend/.nuxt/
+frontend/.output/
+
+# Strapi
+frontend/strapi5/.cache/
+frontend/strapi5/.tmp/
+frontend/strapi5/build/
+frontend/strapi5/node_modules/
